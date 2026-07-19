@@ -9,7 +9,7 @@ import io
 app = Flask(__name__, template_folder='templates', static_folder='static')
 CORS(app)
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+device = torch.device("cpu")
 
 model = models.mobilenet_v2(weights=None)
 
