@@ -64,13 +64,13 @@ logoutBtn.addEventListener('click', () => {
     pacienteSesion = "";
     document.getElementById('imagePreview').style.display = 'none';
     document.getElementById('treeView').classList.add('hidden');
-    document.getElementById('searchInput').value = ""; // Limpiar buscador al salir
+    document.getElementById('searchInput').value = ""; 
     dashboardSection.classList.add('hidden');
     loginSection.classList.remove('hidden');
 });
 
 // ==========================================
-// 3. EVENTOS Y LLAMADA A PYTHON
+// 3. EVENTOS Y LLAMADA A PYTHON (MODIFICADO CON RUTA RELATIVA)
 // ==========================================
 const imageInput = document.getElementById('imageInput');
 const imagePreview = document.getElementById('imagePreview');
@@ -78,7 +78,7 @@ const uploadForm = document.getElementById('uploadForm');
 const analyzeBtn = document.getElementById('analyzeBtn');
 const popBtn = document.getElementById('popBtn');
 const sortControls = document.getElementById('sortControls');
-const searchInput = document.getElementById('searchInput'); // Nueva variable del buscador
+const searchInput = document.getElementById('searchInput');
 
 imageInput.addEventListener('change', () => {
     if (imageInput.files && imageInput.files[0]) {
@@ -117,6 +117,7 @@ uploadForm.addEventListener('submit', async (e) => {
             document.getElementById('nodeIA').className = "tree-node active-branch";
         }, 500);
 
+        // RUTA CORREGIDA PARA RENDER
         const response = await fetch('/predict', {
             method: 'POST',
             body: formData
@@ -154,7 +155,7 @@ uploadForm.addEventListener('submit', async (e) => {
         }
     } catch (error) {
         console.error('Error:', error);
-        alert('No se pudo establecer conexión con Python.');
+        alert('No se pudo establecer conexión con el servidor.');
     } finally {
         analyzeBtn.disabled = false;
         analyzeBtn.innerText = "Ejecutar Diagnóstico Computarizado";
@@ -173,8 +174,6 @@ popBtn.addEventListener('click', () => {
 // ==========================================
 // 4. LÓGICA DE BÚSQUEDA Y ORDENAMIENTO
 // ==========================================
-
-// Evento que se dispara cada vez que el usuario escribe en el buscador
 searchInput.addEventListener('input', () => {
     renderHistory();
 });
@@ -202,7 +201,6 @@ function updateActiveButton(activeBtn) {
     activeBtn.classList.add('active');
 }
 
-// Dibujar la Lista en la interfaz con filtros aplicados
 function renderHistory() {
     const historyContainer = document.getElementById('historyContainer');
     historyContainer.innerHTML = '';
@@ -211,37 +209,33 @@ function renderHistory() {
         historyContainer.innerHTML = `<p style="color: #94a3b8; font-style: italic;">No se registran evaluaciones en su historial actual.</p>`;
         popBtn.classList.add('hidden');
         sortControls.classList.add('hidden');
-        searchInput.classList.add('hidden'); // Ocultar buscador si no hay datos
+        searchInput.classList.add('hidden');
         return;
     }
 
     popBtn.classList.remove('hidden');
     sortControls.classList.remove('hidden');
-    searchInput.classList.remove('hidden'); // Mostrar buscador si hay datos
+    searchInput.classList.remove('hidden');
 
-    // 1. OBTENER EL TÉRMINO DE BÚSQUEDA Y FILTRAR
     const textoBuscado = searchInput.value.toLowerCase().trim();
     
     let recordsAVisualizar = listaHistorial.filter(record => 
         record.paciente.toLowerCase().includes(textoBuscado)
     );
 
-    // Mensaje si no hay coincidencias en la búsqueda
     if (recordsAVisualizar.length === 0) {
         historyContainer.innerHTML = `<p style="color: #94a3b8; font-style: italic;">No se encontraron diagnósticos para el paciente: "${searchInput.value}".</p>`;
         return;
     }
 
-    // 2. ORDENAR LOS RESULTADOS FILTRADOS
     if (ordenActual === 'desc') {
         recordsAVisualizar.sort((a, b) => parseFloat(b.confianza) - parseFloat(a.confianza));
     } else if (ordenActual === 'asc') {
         recordsAVisualizar.sort((a, b) => parseFloat(a.confianza) - parseFloat(b.confianza));
     } else {
-        recordsAVisualizar.reverse(); // Orden cronológico original
+        recordsAVisualizar.reverse(); 
     }
 
-    // 3. RENDERIZAR TARJETAS
     recordsAVisualizar.forEach(record => {
         const itemDiv = document.createElement('div');
         itemDiv.className = 'history-item';
